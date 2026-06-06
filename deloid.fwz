@@ -1,0 +1,82 @@
+// FWZ Example — DELOID Style App
+// owner: @frozx
+
+CLEAR
+
+COLOR 255 0 128
+TEXT "DELOID" BLOCK SIZE 2
+COLOR 180 0 80
+SAY "  owner: @userdeloid"
+SAY ""
+
+ANIMATE PROGRESS "Loading modules"
+WAIT 0.5
+
+USE ui SEPARATOR "MAIN MENU"
+SAY ""
+
+COLOR 255 0 128
+SAY "  [1] Поиск по никнейму"
+SAY "  [2] Поиск по email"
+SAY "  [3] Поиск по телефону"
+SAY "  [4] Поиск по IP"
+SAY "  [5] Общий поиск"
+SAY "  [6] Валидация медиек"
+SAY "  [7] Настройки"
+SAY "  [8] Выход"
+SAY ""
+
+INPUT "  Выберите (1-8):" -> choice
+
+IF choice == "1" THEN CALL search_username
+IF choice == "2" THEN CALL search_email
+IF choice == "3" THEN CALL search_phone
+IF choice == "4" THEN CALL search_ip
+IF choice == "8" THEN EXIT
+
+// ────────────────────────────
+FUNC search_username
+  CLEAR
+  COLOR 255 0 128
+  USE ui BANNER "ПОИСК ПО НИКНЕЙМУ"
+  INPUT "  Введите никнейм:" -> nick
+  COLOR 180 0 80
+  SAY "  Ищу: {nick}..."
+  ANIMATE PROGRESS "Scanning"
+  USE net GET "https://api.github.com/users/{nick}" -> result
+  COLOR 255 0 128
+  SAY "  GitHub: {result}"
+END
+
+// ────────────────────────────
+FUNC search_email
+  CLEAR
+  USE ui BANNER "ПОИСК ПО EMAIL"
+  INPUT "  Введите email:" -> email
+  USE crypto MD5 email -> ehash
+  COLOR 255 0 128
+  SAY "  Email: {email}"
+  SAY "  MD5:   {ehash}"
+  ANIMATE PROGRESS "Checking"
+END
+
+// ────────────────────────────
+FUNC search_phone
+  CLEAR
+  USE ui BANNER "ПОИСК ПО ТЕЛЕФОНУ"
+  INPUT "  Введите номер:" -> phone
+  ANIMATE PROGRESS "Lookup"
+  COLOR 255 0 128
+  SAY "  Номер: {phone}"
+  SAY "  Результат: нет данных (API не подключён)"
+END
+
+// ────────────────────────────
+FUNC search_ip
+  CLEAR
+  USE ui BANNER "IP LOOKUP"
+  INPUT "  Введите IP (или Enter для своего):" -> ip
+  USE net GET "https://ipapi.co/{ip}/json/" -> ipdata
+  COLOR 255 0 128
+  SAY "  Данные: {ipdata}"
+END
